@@ -1,6 +1,6 @@
 # Environment Setup
 
-分配新的docker时一键安装开发环境：gcc、tmux、Clash、Git、Claude Code、Codex CLI。
+分配新的docker时一键安装开发环境：gcc、tmux、Clash、Git、Claude Code、Codex CLI、DeepSeek Harness。
 
 **默认配置国内可直接使用，无需开启代理。**
 
@@ -28,6 +28,7 @@
 | **Clash** | 代理/VPN（mihomo 内核） | 封装 clash-for-linux 安装器，走 gh-proxy | curl, wget, xz-utils |
 | **Claude Code** | Anthropic AI 命令行工具 | `npm install -g`（走 npmmirror） | Node.js |
 | **Codex** | OpenAI 命令行工具 | `npm install -g`（走 npmmirror） | Node.js |
+| **DeepSeek Harness** | DeepSeek 开源 Agent 框架（`dsh`） | `npm install -g @deepseek-ai/dsh` | Node.js、npm |
 
 ## 快速开始
 
@@ -52,7 +53,7 @@ bash setup.sh
 | NVM 安装脚本 | Gitee 镜像 | `gitee.com/mirrors/nvm.git` |
 | NVM 安装兜底 | gh-proxy → GitHub 直连 | 镜像不可用时自动切换 |
 | Node.js 二进制 | npmmirror | `npmmirror.com/mirrors/node` |
-| npm 包（Claude/Codex） | npmmirror | `registry.npmmirror.com` |
+| npm 包（Claude/Codex/DeepSeek Harness） | npmmirror | `registry.npmmirror.com` |
 | Clash 内核/组件 | gh-proxy 代理 GitHub | `gh-proxy.com` → GitHub Releases |
 
 **海外用户**：在 `config` 中将镜像清空即可走官方源：
@@ -73,11 +74,13 @@ NVM 会自动 fallback 到 GitHub 直连。
 
 ```bash
 INSTALL_GCC=true       # GCC/G++ 编译工具链
-INSTALL_NODE=true      # Node.js + NVM（claude/codex 的前置依赖）
+INSTALL_TMUX=true      # tmux 终端复用器
+INSTALL_NODE=true      # Node.js + NVM（claude/codex/deepseek 的前置依赖）
 INSTALL_GIT=true       # Git
 INSTALL_CLASH=true     # Clash 代理
 INSTALL_CLAUDE=true    # Claude Code
 INSTALL_CODEX=true     # Codex CLI
+INSTALL_DEEPSEEK=true  # DeepSeek Harness
 ```
 
 设为 `false` 跳过对应模块。
@@ -123,6 +126,10 @@ NPM_REGISTRY_MIRROR="https://registry.npmmirror.com"
 NODE_MIRROR="https://npmmirror.com/mirrors/node"
 ```
 
+### DeepSeek Harness 使用
+
+安装后运行 `dsh web` 启动 Web 界面，默认地址为 `http://127.0.0.1:3080`；不自动打开浏览器可使用 `dsh web --no-open`。SSH 场景下按提示配置端口转发。模型服务和凭据需在使用时自行配置，详见 [官方文档](https://deepseek-harness.github.io/deepseek-harness/)。
+
 ## 命令选项
 
 ```bash
@@ -150,6 +157,7 @@ setup.sh 入口
   ├─ clash.sh   ← 修改 .env → 调用已有安装器 (gh-proxy)
   ├─ claude.sh  ← npm install -g (npmmirror)
   ├─ codex.sh   ← npm install -g (npmmirror)
+  ├─ deepseek.sh ← npm install -g @deepseek-ai/dsh (npmmirror)
   │
   └─ 打印安装摘要
 ```
@@ -184,7 +192,7 @@ bash setup.sh    # 第二次：全部 [SKIP]
 | openSUSE | `zypper` |
 | Alpine | `apk` |
 
-nvm、Node.js、Claude Code、Codex 在所有发行版上安装方式一致。
+nvm、Node.js、Claude Code、Codex、DeepSeek Harness 在所有发行版上安装方式一致。
 
 ## 项目结构
 
@@ -200,7 +208,8 @@ setup/
 │   ├── git.sh                         # Git 安装 + 全局配置
 │   ├── clash.sh                       # Clash（封装已有安装器，注入 gh-proxy）
 │   ├── claude.sh                      # Claude Code（npm global）
-│   └── codex.sh                       # Codex CLI（npm global）
+│   ├── codex.sh                       # Codex CLI（npm global）
+│   └── deepseek.sh                    # DeepSeek Harness（npm global）
 ├── clash-for-linux-install-master/    # Clash 安装器（不直接修改）
 │   ├── install.sh
 │   ├── .env                           # 内核/路径/代理 等
@@ -334,7 +343,7 @@ vim config   # 填好订阅链接
 bash setup.sh
 ```
 
-### Q: Node 装了但 claude/codex 报 command not found？
+### Q: Node 装了但 claude/codex/dsh 报 command not found？
 
 nvm 全局包需要 nvm 环境。确认 `~/.bashrc` 中有：
 

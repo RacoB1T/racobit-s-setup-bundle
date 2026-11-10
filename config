@@ -12,6 +12,7 @@ INSTALL_GIT=true
 INSTALL_CLASH=true
 INSTALL_CLAUDE=true
 INSTALL_CODEX=true
+INSTALL_DEEPSEEK=true  # DeepSeek Harness (dsh)
 
 # --- Git 全局配置 ---
 # 仅在 git 首次安装时设置，若已有值则不覆盖
