@@ -208,6 +208,20 @@ get_config() {
     echo "${!key:-$default}"
 }
 
+auto_update_enabled() {
+    local module=$1
+    case "$module" in
+        claude|codex|deepseek|antigravity) ;;
+        *) return 1 ;;
+    esac
+
+    local key="${module^^}_AUTO_UPDATE"
+    case "${!key:-true}" in
+        true|yes|1) return 0 ;;
+        *)          return 1 ;;
+    esac
+}
+
 # ============================================================
 # NVM 加载
 # ============================================================
@@ -218,6 +232,51 @@ load_nvm() {
     if [ -s "$NVM_DIR/nvm.sh" ]; then
         # shellcheck disable=SC1090,SC1091
         . "$NVM_DIR/nvm.sh"
+    fi
+}
+
+# 安装或更新由当前 npm 环境管理的命令行工具。
+install_npm_cli() {
+    local module=$1 package=$2 cli=$3
+    load_nvm
+
+    if ! cmd_exists node || ! cmd_exists npm; then
+        log_error "Node.js 或 npm 未找到，请先运行 node 模块"
+        return 1
+    fi
+
+    local action=install
+    if cmd_exists "$cli"; then
+        if [ "${FORCE:-false}" != "true" ] && ! auto_update_enabled "$module"; then
+            log_skip "$cli 已安装，自动更新已关闭"
+            return 0
+        fi
+
+        local npm_root
+        if ! npm_root=$(npm root -g) || [ -z "$npm_root" ]; then
+            log_error "无法确定 npm 全局安装目录"
+            return 1
+        fi
+
+        local package_dir="$npm_root/$package"
+        if [ ! -f "$package_dir/package.json" ] || [ -L "$package_dir" ]; then
+            log_skip "$cli 由其他安装方式管理"
+            return 0
+        fi
+        if [ "${FORCE:-false}" != "true" ]; then
+            action=update
+            log_info "正在检查 $cli 更新 ..."
+        fi
+    fi
+
+    log_info "运行 npm $action -g $package"
+    if ! npm "$action" -g "$package"; then
+        log_error "$cli 的 npm 安装或更新失败"
+        return 1
+    fi
+    if ! cmd_exists "$cli"; then
+        log_error "未找到 $cli，请检查 npm 全局命令目录是否在 PATH 中"
+        return 1
     fi
 }
 
@@ -239,7 +298,8 @@ run_module() {
     log_step "安装模块: $module"
 
     # 检查是否已通过标记安装
-    if is_marked_installed "$module" && [ "${FORCE:-false}" != "true" ]; then
+    if ! auto_update_enabled "$module" && [ "${FORCE:-false}" != "true" ] &&
+        is_marked_installed "$module"; then
         log_skip "$module 已安装（标记检测），跳过"
         INSTALL_RESULTS[$module]="skipped"
         return 0

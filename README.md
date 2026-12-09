@@ -11,6 +11,7 @@
 - [国内网络支持](#国内网络支持)
 - [配置说明](#配置说明)
 - [Antigravity CLI 使用](#antigravity-cli-使用)
+- [自动更新](#自动更新)
 - [命令选项](#命令选项)
 - [工作流程](#工作流程)
 - [支持的发行版](#支持的发行版)
@@ -44,7 +45,7 @@ vim config
 bash setup.sh
 ```
 
-首次运行约 3-5 分钟（取决于网络）。后续运行自动跳过已安装的工具。
+首次运行约 3-5 分钟（取决于网络）。后续运行默认检查四个 AI 命令行工具的更新。
 
 ## 国内网络支持
 
@@ -147,11 +148,26 @@ agy
 
 首次启动时按提示登录。通过 SSH 使用 Google 账号登录时，在本地浏览器打开终端显示的链接，完成授权后将验证码粘贴回远程终端。[Google 登录文档](https://antigravity.google/docs/install/?tab=cli#remote-ssh-oauth-flow)
 
+## 自动更新
+
+每次运行 `bash setup.sh` 时，已启用的 AI 命令行模块会按以下配置检查更新。将对应开关设为 `false` 可关闭脚本对该工具的更新检查。
+
+| 工具 | 更新开关（默认 `true`） | 更新范围 |
+|------|-------------------------|----------|
+| Claude Code | `CLAUDE_AUTO_UPDATE` | 当前 npm 环境中的 `@anthropic-ai/claude-code` |
+| Codex CLI | `CODEX_AUTO_UPDATE` | 当前 npm 环境中的 `@openai/codex` |
+| DeepSeek Harness | `DEEPSEEK_AUTO_UPDATE` | 当前 npm 环境中的 `@deepseek-ai/dsh` |
+| Antigravity CLI | `ANTIGRAVITY_AUTO_UPDATE` | `~/.local/bin/agy`，调用 `agy update` |
+
+脚本逐个更新表中由当前 npm 环境管理的全局包，并沿用该环境的 npm registry。外部安装和符号链接交由各自的安装方式维护。如果某个模块更新失败，脚本继续处理后续模块，最后以非零状态退出。重新运行即可重试。[npm 单包更新](https://docs.npmjs.com/updating-packages-downloaded-from-the-registry/#updating-a-single-global-package)、[Antigravity 更新命令](https://antigravity.google/docs/cli-reference/#command-line-subcommands)
+
+GCC、tmux 和 Git 的更新由系统包管理器负责，Node.js/NVM 由用户管理版本。Clash 内核可在方便时运行 `clashupgrade` 更新。
+
 ## 命令选项
 
 ```bash
-bash setup.sh              # 安装所有启用的模块（跳过已安装）
-bash setup.sh --force      # 忽略缓存，强制重装全部
+bash setup.sh              # 安装启用的模块，并按配置检查 AI CLI 更新
+bash setup.sh --force      # 忽略安装标记，重新运行各模块的安装流程
 bash setup.sh -f           # --force 简写
 ```
 
@@ -172,10 +188,10 @@ setup.sh 入口
   │                 ↓ npm config set registry
   ├─ git.sh     ← 系统包管理器
   ├─ clash.sh   ← 修改 .env → 调用已有安装器 (gh-proxy)
-  ├─ claude.sh  ← npm install -g (npmmirror)
-  ├─ codex.sh   ← npm install -g (npmmirror)
-  ├─ deepseek.sh ← npm install -g @deepseek-ai/dsh (npmmirror)
-  ├─ antigravity.sh ← Google 官方安装器 → agy --version
+  ├─ claude.sh  ← npm 安装或更新 @anthropic-ai/claude-code
+  ├─ codex.sh   ← npm 安装或更新 @openai/codex
+  ├─ deepseek.sh ← npm 安装或更新 @deepseek-ai/dsh
+  ├─ antigravity.sh ← 首次安装走 Google 官方安装器，重跑时按配置检查更新
   │
   └─ 打印安装摘要
 ```
@@ -191,11 +207,11 @@ Gitee 镜像 (git clone)  →  gh-proxy (curl pipe bash)  →  GitHub 直连
 
 - **标记文件**：安装成功后创建 `~/.local/state/env-setup/<module>.installed`
 - **命令检测**：即使无标记，也会检查工具是否已在 PATH
-- **安全重跑**：多次运行只会有一次实际安装
+- **安全重跑**：开启自动更新的模块会重新检查，其他模块按安装标记跳过
 
 ```bash
-bash setup.sh    # 第一次：全部安装
-bash setup.sh    # 第二次：全部 [SKIP]
+bash setup.sh    # 第一次：安装所有启用的模块
+bash setup.sh    # 第二次：默认检查四个 AI CLI 更新
 ```
 
 ## 支持的发行版

@@ -2,7 +2,7 @@
 # setup.sh — 一键环境安装脚本
 #
 # 用法:
-#   bash setup.sh            # 安装所有启用的工具
+#   bash setup.sh            # 安装启用的工具，并检查 AI CLI 更新
 #   bash setup.sh --force    # 强制重装所有工具
 #
 # 描述:

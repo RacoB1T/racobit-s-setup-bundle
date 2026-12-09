@@ -1,14 +1,26 @@
 #!/usr/bin/env bash
-# antigravity.sh — Google Antigravity CLI 安装模块
+# antigravity.sh — Google Antigravity CLI 安装和更新模块
 
 install_antigravity() (
     local bin_dir="$HOME/.local/bin"
     local binary="$bin_dir/agy"
 
-    if [ "${FORCE:-false}" != "true" ] &&
-        { "$binary" --version &>/dev/null || agy --version &>/dev/null; }; then
-        log_skip "Antigravity CLI (agy) 已安装"
-        return 0
+    if [ "${FORCE:-false}" != "true" ]; then
+        if "$binary" --version &>/dev/null; then
+            if auto_update_enabled antigravity && [ ! -L "$binary" ]; then
+                log_info "正在检查 Antigravity CLI 更新 ..."
+                if ! "$binary" update </dev/null || ! "$binary" --version; then
+                    log_error "Antigravity CLI 更新或版本验证失败"
+                    return 1
+                fi
+            else
+                log_skip "Antigravity CLI (agy) 已安装"
+            fi
+            return 0
+        elif agy --version &>/dev/null; then
+            log_skip "已在 PATH 中找到 Antigravity CLI (agy)"
+            return 0
+        fi
     fi
 
     if ! cmd_exists curl && ! pkg_install curl; then

@@ -15,6 +15,13 @@ INSTALL_CODEX=true
 INSTALL_DEEPSEEK=true  # DeepSeek Harness (dsh)
 INSTALL_ANTIGRAVITY=true  # Google Antigravity CLI (agy)
 
+# --- AI CLI 自动更新 ---
+# 重跑 setup.sh 时按工具检查更新，设为 false 可单独关闭
+CLAUDE_AUTO_UPDATE=true
+CODEX_AUTO_UPDATE=true
+DEEPSEEK_AUTO_UPDATE=true
+ANTIGRAVITY_AUTO_UPDATE=true
+
 # --- Git 全局配置 ---
 # 仅在 git 首次安装时设置，若已有值则不覆盖
 GIT_USER_NAME=""
