@@ -133,7 +133,9 @@ NODE_MIRROR="https://npmmirror.com/mirrors/node"
 
 ### DeepSeek Harness 使用
 
-安装后运行 `dsh web` 启动 Web 界面，默认地址为 `http://127.0.0.1:3080`；不自动打开浏览器可使用 `dsh web --no-open`。SSH 场景下按提示配置端口转发。模型服务和凭据需在使用时自行配置，详见 [官方文档](https://deepseek-harness.github.io/deepseek-harness/)。
+安装后运行 `dsh --version` 验证，再运行 `dsh web --no-open` 启动 Web 界面，默认地址为 `http://127.0.0.1:3080`。当前 npm 发行版要求 Node.js 24.9.0 或以上。通过 SSH 使用时，可从本地转发该端口。[DeepSeek Harness 官方说明](https://github.com/deepseek-ai/deepseek-harness#run-from-npm)、[npm 包](https://www.npmjs.com/package/@deepseek-ai/dsh)
+
+脚本在安装和更新时为 DeepSeek Harness 显式创建命令链接。支持 `--allow-scripts` 的 npm 版本会在本次调用中只授权 DeepSeek 依赖的四个安装脚本包。`dsh` 已安装但当前终端找不到时，执行 `export PATH="$(npm prefix -g)/bin:$PATH"` 后重试。[npm 安装选项](https://docs.npmjs.com/cli/v12/commands/npm-install/#allow-scripts)
 
 ## Antigravity CLI 使用
 

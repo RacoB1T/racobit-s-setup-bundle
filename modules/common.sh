@@ -238,6 +238,7 @@ load_nvm() {
 # 安装或更新由当前 npm 环境管理的命令行工具。
 install_npm_cli() {
     local module=$1 package=$2 cli=$3
+    shift 3
     load_nvm
 
     if ! cmd_exists node || ! cmd_exists npm; then
@@ -270,7 +271,7 @@ install_npm_cli() {
     fi
 
     log_info "运行 npm $action -g $package"
-    if ! npm "$action" -g "$package"; then
+    if ! npm "$action" -g "$@" "$package"; then
         log_error "$cli 的 npm 安装或更新失败"
         return 1
     fi
