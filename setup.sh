@@ -6,7 +6,7 @@
 #   bash setup.sh --force    # 强制重装所有工具
 #
 # 描述:
-#   在新机器上一键安装 Clash、Git、Claude Code、Codex CLI、DeepSeek Harness。
+#   在新机器上一键安装 Clash、Git、Claude Code、Codex CLI、DeepSeek Harness、Antigravity CLI。
 #   每个模块独立安装，支持幂等（重复运行安全）。
 #   通过 config 文件自定义安装选项。
 
@@ -64,6 +64,8 @@ source "$MODULES_DIR/claude.sh"
 source "$MODULES_DIR/codex.sh"
 # shellcheck disable=SC1090
 source "$MODULES_DIR/deepseek.sh"
+# shellcheck disable=SC1090
+source "$MODULES_DIR/antigravity.sh"
 
 # ============================================================
 # 主流程
@@ -75,7 +77,7 @@ main() {
 
     # 按依赖顺序执行各模块
     # node 必须在 claude/codex/deepseek 之前
-    local modules=(gcc tmux node git clash claude codex deepseek)
+    local modules=(gcc tmux node git clash claude codex deepseek antigravity)
     local has_error=false
 
     for module in "${modules[@]}"; do

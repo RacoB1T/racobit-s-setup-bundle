@@ -1,8 +1,8 @@
 # Environment Setup
 
-分配新的docker时一键安装开发环境：gcc、tmux、Clash、Git、Claude Code、Codex CLI、DeepSeek Harness。
+分配新的 Docker 容器时，一键安装 GCC、tmux、Clash、Git、Claude Code、Codex CLI、DeepSeek Harness 和 Google Antigravity CLI。
 
-**默认配置国内可直接使用，无需开启代理。**
+默认配置为 NVM、Node.js、npm 和 Clash 提供国内镜像或下载代理。Antigravity CLI 安装需要访问 Google 官方下载源。
 
 ## 目录
 
@@ -10,6 +10,7 @@
 - [快速开始](#快速开始)
 - [国内网络支持](#国内网络支持)
 - [配置说明](#配置说明)
+- [Antigravity CLI 使用](#antigravity-cli-使用)
 - [命令选项](#命令选项)
 - [工作流程](#工作流程)
 - [支持的发行版](#支持的发行版)
@@ -29,6 +30,7 @@
 | **Claude Code** | Anthropic AI 命令行工具 | `npm install -g`（走 npmmirror） | Node.js |
 | **Codex** | OpenAI 命令行工具 | `npm install -g`（走 npmmirror） | Node.js |
 | **DeepSeek Harness** | DeepSeek 开源 Agent 框架（`dsh`） | `npm install -g @deepseek-ai/dsh` | Node.js、npm |
+| **Antigravity CLI** | Google AI 命令行工具（`agy`） | [Google 官方 Linux 安装器](https://antigravity.google/download/linux) | Bash、curl |
 
 ## 快速开始
 
@@ -46,8 +48,6 @@ bash setup.sh
 
 ## 国内网络支持
 
-所有下载源已针对国内网络优化，**无需开启代理即可使用**：
-
 | 下载源 | 默认地址 | 说明 |
 |--------|----------|------|
 | NVM 安装脚本 | Gitee 镜像 | `gitee.com/mirrors/nvm.git` |
@@ -55,6 +55,9 @@ bash setup.sh
 | Node.js 二进制 | npmmirror | `npmmirror.com/mirrors/node` |
 | npm 包（Claude/Codex/DeepSeek Harness） | npmmirror | `registry.npmmirror.com` |
 | Clash 内核/组件 | gh-proxy 代理 GitHub | `gh-proxy.com` → GitHub Releases |
+| Antigravity CLI | Google 官方源 | 从 `antigravity.google` 下载安装器，再由安装器下载发行包 |
+
+如果服务器无法访问 Google 下载源，请在运行 `bash setup.sh` 前配置可用的代理，或在 `config` 中设置 `INSTALL_ANTIGRAVITY=false` 跳过此模块。
 
 **海外用户**：在 `config` 中将镜像清空即可走官方源：
 
@@ -81,6 +84,7 @@ INSTALL_CLASH=true     # Clash 代理
 INSTALL_CLAUDE=true    # Claude Code
 INSTALL_CODEX=true     # Codex CLI
 INSTALL_DEEPSEEK=true  # DeepSeek Harness
+INSTALL_ANTIGRAVITY=true  # Google Antigravity CLI
 ```
 
 设为 `false` 跳过对应模块。
@@ -130,6 +134,19 @@ NODE_MIRROR="https://npmmirror.com/mirrors/node"
 
 安装后运行 `dsh web` 启动 Web 界面，默认地址为 `http://127.0.0.1:3080`；不自动打开浏览器可使用 `dsh web --no-open`。SSH 场景下按提示配置端口转发。模型服务和凭据需在使用时自行配置，详见 [官方文档](https://deepseek-harness.github.io/deepseek-harness/)。
 
+## Antigravity CLI 使用
+
+`agy` 默认安装到当前用户的 `~/.local/bin/agy`。打开新终端后，运行以下命令验证并启动。
+
+```bash
+agy --version
+agy
+```
+
+如果提示找不到 `agy`，执行 `export PATH="$HOME/.local/bin:$PATH"`。可把这行加到 `~/.bashrc`，让以后的 Bash 会话自动加载。
+
+首次启动时按提示登录。通过 SSH 使用 Google 账号登录时，在本地浏览器打开终端显示的链接，完成授权后将验证码粘贴回远程终端。[Google 登录文档](https://antigravity.google/docs/install/?tab=cli#remote-ssh-oauth-flow)
+
 ## 命令选项
 
 ```bash
@@ -158,6 +175,7 @@ setup.sh 入口
   ├─ claude.sh  ← npm install -g (npmmirror)
   ├─ codex.sh   ← npm install -g (npmmirror)
   ├─ deepseek.sh ← npm install -g @deepseek-ai/dsh (npmmirror)
+  ├─ antigravity.sh ← Google 官方安装器 → agy --version
   │
   └─ 打印安装摘要
 ```
@@ -209,7 +227,8 @@ setup/
 │   ├── clash.sh                       # Clash（封装已有安装器，注入 gh-proxy）
 │   ├── claude.sh                      # Claude Code（npm global）
 │   ├── codex.sh                       # Codex CLI（npm global）
-│   └── deepseek.sh                    # DeepSeek Harness（npm global）
+│   ├── deepseek.sh                    # DeepSeek Harness（npm global）
+│   └── antigravity.sh                 # Google Antigravity CLI
 ├── clash-for-linux-install-master/    # Clash 安装器（不直接修改）
 │   ├── install.sh
 │   ├── .env                           # 内核/路径/代理 等
